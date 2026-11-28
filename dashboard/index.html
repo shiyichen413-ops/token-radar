@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Launch Radar — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#view">Skip to the board</a>
+<header class="masthead">
+  <div class="masthead-in">
+    <p class="kicker">Token Launch Radar</p>
+    <h1>Protocols whose token does not exist yet, ranked by what it could be worth</h1>
+    <p class="standfirst">Every protocol in the sealed DefiLlama snapshot that records no token — and is not a wrapped or staked copy of one that trades — scored with one stated model: TVL, the market's own category multiple, seven-day growth, and years run without a token.</p>
+    <div class="stats" id="stats"></div>
+    <nav class="tabs">
+      <a href="#/" data-nav="board">The board</a>
+      <a href="#/method" data-nav="method">How the value is built</a>
+    </nav>
+  </div>
+</header>
+<main id="view" tabindex="-1"></main>
+<footer class="foot">
+  <p id="foot-note"></p>
+  <p>An implied value is this radar's own claim about a token that may never be issued, built only from the snapshot's figures. It is not a prediction, not a price target, and not financial advice. Where this page says a protocol “records no token”, that is what DefiLlama's record shows — a record can lag reality.</p>
+</footer>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
