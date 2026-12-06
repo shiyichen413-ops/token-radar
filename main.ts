@@ -7,12 +7,19 @@
 // finishes with /output/dossier.json from the vendored make.fun board library
 // — byte for byte what the gate rebuilds and compares.
 //
+// The model's second version carries its workings on every row — a signal
+// breakdown with signed weights, risk notes, category standing — and this
+// program closes by printing the head of the board in that same form: each
+// leader's implied value, the signal that put it there and how many risk
+// notes fired on it. The printout is a human's checksum on the run; it
+// writes nothing, so the dossier above is untouched by it.
+//
 // Local run: mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts --input ../input/snapshot.json
 
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { boardIssue, buildRadar, dataScript, parseSnapshot } from './lib/model.ts';
+import { boardIssue, buildRadar, dataScript, parseSnapshot, summaryLine } from './lib/model.ts';
 import { buildDossier } from './vendor/makefun-board.ts';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -82,4 +89,19 @@ writeFileSync(
 process.stdout.write(
   `token radar: ${snapshot.protocols.length} protocols, ${snapshot.watchlist.length} on the watchlist, ${board.length} rows scored\n` +
     `token radar: wrote board.json, data.js, dashboard/, screenshots/ (${shots.length} images) and dossier.json under ${out}\n`,
+);
+
+// The head of the board, in the model's own terms. Ten lines is enough to
+// see whether the ranking is being carried by category prices, by growth or
+// by track record — and whether the leaders carry risk notes a reader of
+// the dashboard would want to know about before quoting their values.
+const leaders = radar.rows.slice(0, 10);
+process.stdout.write(`token radar: the head of the board, with its lead signals:\n`);
+for (const row of leaders) {
+  process.stdout.write(`token radar:   ${summaryLine(row)}\n`);
+}
+const noted = radar.rows.filter((r) => r.risk_notes.length > 0).length;
+process.stdout.write(
+  `token radar: ${noted} of ${radar.rows.length} rows carry at least one risk note; ` +
+    `${radar.rows.length - noted} pass every flag the model raises\n`,
 );
