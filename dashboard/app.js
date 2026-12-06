@@ -273,6 +273,8 @@
 
   function renderMethod() {
     setNav('method');
+    var top = DATA.rows[0];
+    var lead = top ? leadSignal(top) : null;
     var multRows = DATA.multiples.map(function (m) {
       return '<tr><td>' + esc(m.category) + '</td><td class="num">' + m.multiple.toFixed(2) + '×</td><td class="num">' + m.samples + '</td></tr>';
     }).join('');
@@ -291,6 +293,8 @@
       '<p><code>implied value = TVL × multiple × growth × track record</code>, rounded to whole dollars. It answers one narrow question: <i>if this protocol issued a token today and the market priced it the way it prices its tokenised peers, what would that token be worth in total?</i> It does not say a token is coming, or when, or that the market would be so tidy. Protocols near the top are big, growing and battle-tested; protocols near the bottom are small or shrinking — the ranking is the model\'s, and the model is on this page.</p>' +
       '<h3>5 · Signals and risk notes</h3>' +
       '<p>Every detail view breaks its value into the four <b>signals</b> that built it — TVL base, category multiple, growth, track record — with the running value after each and a <b>weight</b>: the signal\u2019s signed share of the model\u2019s total log-adjustment away from raw TVL. The board\u2019s lead-signal column names the heaviest one, so a row ranked by a rich category price reads differently from a row ranked by its own growth. Beside the breakdown sit the <b>risk notes</b>: fixed rules over the same figures (a TVL base under $5M, a week down 20% or more, a fallback multiple standing in for a missing category median, a category price at or above 5× or at or below 0.2×, under a year or over five years without a token, a single chain). A protocol with no notes has passed those checks; the page never calls that safe.</p>' +
+      '<h3>6 · A worked example, from this snapshot</h3>' +
+      '<p>The board\u2019s current number one is <b>' + esc(top.name) + '</b> at ' + money(top.implied_value_usd) + '. Its breakdown: a TVL base of ' + money(top.tvl_usd) + ', a ' + top.multiple.toFixed(2) + '× multiple (' + (top.multiple_source === 'fallback' ? 'the all-category fallback — its category has no median of its own' : 'its category\u2019s own median') + '), a growth factor of ' + top.growth_factor.toFixed(2) + '× on a ' + (top.change_7d === null ? 'week with no reported change' : top.change_7d.toFixed(1) + '% week') + ', and a track factor of ' + top.track_factor.toFixed(2) + '× for ' + top.years_listed.toFixed(1) + ' years without a token. Its lead signal is <b>' + (lead ? esc(lead.key) : 'none') + '</b>' + (lead ? ' at ' + lead.weight_pct.toFixed(1) + '% of the model\u2019s adjustment' : '') + ', and it carries ' + top.risk_notes.length + ' risk note' + (top.risk_notes.length === 1 ? '' : 's') + '. Open its row and check every one of those numbers against the panels — that is what they are there for.</p>' +
       '</div>';
     window.scrollTo(0, 0);
   }
