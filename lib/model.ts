@@ -269,6 +269,38 @@ export function signalBreakdown(
 }
 
 /**
+ * The lead signal of a scored row: the adjustment with the largest absolute
+ * weight, the one that did most of the model's lifting or cutting. The board
+ * prints it beside the rank so a reader can tell at a glance whether a row
+ * sits where it sits because of its category's price, its own week's growth
+ * or its years on the record. Returns null when the row carries no weighted
+ * adjustment at all — every factor at exactly 1 — in which case the implied
+ * value is the raw TVL and there is nothing to name.
+ */
+export function leadSignal(row: ScoredRow): Signal | null {
+  let best: Signal | null = null;
+  for (const s of row.signals) {
+    if (s.weight_pct === null) continue;
+    if (best === null || Math.abs(s.weight_pct) > Math.abs(best.weight_pct ?? 0)) best = s;
+  }
+  return best;
+}
+
+/**
+ * One line of operator-facing summary for a scored row: rank, name, implied
+ * value, the lead signal with its factor, and how many risk notes fired.
+ * The entry program prints the top of the board in this form so a human
+ * running it can see the shape of the result without opening the dashboard.
+ */
+export function summaryLine(row: ScoredRow & { rank: number }): string {
+  const lead = leadSignal(row);
+  const leadText =
+    lead === null ? 'no signal dominates — the value is the raw TVL' : `lead signal ${lead.key} at ${lead.factor}× (${lead.weight_pct}% of the adjustment)`;
+  const riskText = row.risk_notes.length === 0 ? 'no risk notes' : `${row.risk_notes.length} risk note${row.risk_notes.length === 1 ? '' : 's'}`;
+  return `#${row.rank} ${row.name}: ${money(row.implied_value_usd)} implied — ${leadText}; ${riskText}`;
+}
+
+/**
  * The risk flags one protocol's own figures raise. Rules over the snapshot
  * fields only, ordered most pointed first, capped at four so the section
  * stays a warning label and not an essay. An empty list is a real outcome:
