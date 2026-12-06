@@ -138,3 +138,12 @@ table.mini { font-size: 14px; }
   th.hide-s, td.hide-s { display: none; }
   .controls input[type="search"], .controls select { min-width: 140px; }
 }
+@media print {
+  /* The board gets quoted on paper and in PDFs: keep the ink, drop the glow,
+     and never let a panel split across a page break. */
+  body { background: #fff; color: #111; }
+  .masthead { background: #fff; }
+  .panel, .card, .stat, table { break-inside: avoid; }
+  .controls, .tabs { display: none; }
+  .wbar, .cmp-track { border-color: #999; }
+}
